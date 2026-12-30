@@ -41,6 +41,6 @@ node site/build.mjs --serve   # build into site/dist and serve it on port 4180
 
 GitHub Actions does these steps on each push to `main` and once a day, then publishes the page. If a specimen no longer passes its test, the page that is online stays as it is.
 
-## Rights
+## Licence
 
-Each project states its own licence in its repository. The fonts in `site/assets/fonts` are under the SIL Open Font License, with the texts next to them. The rest of this repository has no licence yet.
+This repository is under the [Apache License 2.0](LICENSE). Two parts are not: the projects under `projects/`, which each state their own licence in their repository, and the fonts in `site/assets/fonts`, which are under the SIL Open Font License, with the texts next to them.
