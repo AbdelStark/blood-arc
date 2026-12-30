@@ -1,0 +1,15 @@
+[submodule "projects/bloodline"]
+	path = projects/bloodline
+	url = https://github.com/AbdelStark/bloodline
+[submodule "projects/sanguine"]
+	path = projects/sanguine
+	url = https://github.com/AbdelStark/sanguine
+[submodule "projects/bloodtorch"]
+	path = projects/bloodtorch
+	url = https://github.com/AbdelStark/bloodtorch
+[submodule "projects/hemoterm"]
+	path = projects/hemoterm
+	url = https://github.com/AbdelStark/hemoterm
+[submodule "projects/hematome"]
+	path = projects/hematome
+	url = https://github.com/AbdelStark/hematome
