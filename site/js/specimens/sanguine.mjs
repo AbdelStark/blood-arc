@@ -1,5 +1,7 @@
 // Agrees on a secret with ML-KEM-768 in the WebAssembly module of sanguine, through the host file that its site publishes.
 export const files = ['wasm/sanguine.wasm', 'js/sanguine.mjs']
+// data/build.json of sanguine describes the module alone.
+export const record = 'data/site.json'
 
 export async function load(get) {
   const { Sanguine, PROFILES } = await import(`../../specimens/sanguine/${files[1]}`)
