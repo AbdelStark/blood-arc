@@ -13,3 +13,6 @@
 [submodule "projects/hematome"]
 	path = projects/hematome
 	url = https://github.com/AbdelStark/hematome
+[submodule "projects/bloodstream"]
+	path = projects/bloodstream
+	url = https://github.com/AbdelStark/bloodstream

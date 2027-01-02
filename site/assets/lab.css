@@ -8,6 +8,7 @@
 .s-bloodtorch { --tube: #F2B632; }
 .s-hemoterm { --tube: #4CC38A; }
 .s-hematome { --tube: #A98BE0; }
+.s-bloodstream { --tube: #A9B1B8; }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--ground); color: var(--text); -webkit-text-size-adjust: 100%; --sans: "Archivo", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; --gutter: clamp(1rem, 4vw, 3.5rem); }
 body, [data-ground] { --quiet: color-mix(in srgb, var(--text) 70%, var(--ground)); --rule: color-mix(in srgb, var(--text) 22%, var(--ground)); }
@@ -32,7 +33,7 @@ a:hover { text-decoration-thickness: 2px; }
 .hero p { max-width: 34rem; }
 
 /* The rack. The bar holds the tubes, and the taken one stands higher. */
-.rack { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 1.75rem var(--gutter) 0; }
+.rack { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 1.75rem var(--gutter) 0; }
 .rack::after { content: ""; position: absolute; inset: auto 0 0; height: 4.25rem; background: #090909; }
 .tube { position: relative; display: grid; justify-items: center; align-content: end; gap: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .glass { display: block; width: min(100%, 6.75rem); height: auto; }
@@ -77,6 +78,7 @@ a:hover { text-decoration-thickness: 2px; }
 .line { fill: none; stroke: var(--tube); stroke-width: 3; }
 .life { fill: none; stroke: var(--tube); stroke-width: 5; }
 .faint { stroke: var(--tube); stroke-width: 2; opacity: .4; }
+.hollowed { fill: none; }
 .message { stroke: var(--text); stroke-width: 1; opacity: .32; }
 .dark { fill: var(--tube); opacity: .5; }
 .cell { fill: none; stroke: var(--tube); stroke-width: 1; opacity: .35; }

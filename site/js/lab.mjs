@@ -1,5 +1,5 @@
 // Takes a tube out of the rack and shows its experiment. Only one element is red: the live one.
-const names = ['bloodline', 'sanguine', 'bloodtorch', 'hemoterm', 'hematome']
+const names = ['bloodline', 'sanguine', 'bloodtorch', 'hemoterm', 'hematome', 'bloodstream']
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const turns = new Map()
 const el = (name, attributes = {}, ...children) => {
@@ -9,6 +9,7 @@ const el = (name, attributes = {}, ...children) => {
   return node
 }
 const number = (n) => n.toLocaleString('en')
+const hex = (bytes) => [...bytes.slice(0, 4)].map((n) => n.toString(16).padStart(2, '0')).join(' ')
 
 const draw = {
   bloodline({ records, seed, steps, repaired, violation }) {
@@ -45,7 +46,7 @@ const draw = {
         : `Same seed, same ${steps} steps, no violation. This build syncs its disk before it answers.`,
     }
   },
-  sanguine({ bytes }) {
+  sanguine({ bytes, sent, received, equal, publicKey, ciphertext }) {
     const [a, b] = [[78, -18], [18, 78]]
     const at = (i, j) => [320 + i * a[0] + j * b[0], 240 + i * a[1] + j * b[1]]
     const nodes = []
@@ -58,7 +59,8 @@ const draw = {
     const [s, t] = [bytes[0], bytes[1]].map((n) => (n / 127.5 - 1) * .42)
     const [x, y] = [s * 78 + t * 18, t * 78 - s * 18]
     nodes.push(el('path', { class: 'line', d: `M320 240L${(320 + x).toFixed(1)} ${(240 + y).toFixed(1)}` }), el('circle', { class: 'live', cx: 320 + x, cy: 240 + y, r: 13 }))
-    return { nodes, from: [-x, -y], label: 'A lattice of points. One point sits a little off its place.', reading: [...bytes].map((n) => n.toString(16).padStart(2, '0')).join(' ') }
+    return { nodes, from: [-x, -y], label: 'A lattice of points. One point sits a little off its place.',
+      reading: `ML-KEM-768. One side holds ${hex(sent)}, the other holds ${hex(received)}. ${equal ? 'All 32 bytes are equal.' : 'They differ. Please report this.'} A key of ${number(publicKey)} bytes and a ciphertext of ${number(ciphertext)} bytes went between them.` }
   },
   bloodtorch({ ids, n, attention, changed, same, above, moved, below }) {
     const size = 53
@@ -117,6 +119,40 @@ const draw = {
     return {
       nodes: [el('g', { transform: 'translate(320 240)' }, ...nodes)], from: [x * .05, y * .05], label: `A ring around discs that show used fuel, memory, stack and depth. The guest stopped at one mark on the ring.`,
       reading: `${tried}: trap ${code}, ${ended}, after ${number(steps)} ${steps === 1 ? 'step' : 'steps'}. ${means} ${equal ? 'The trace equals the one of the Lean model.' : 'The trace differs from the one of the Lean model. Please report this.'}`,
+    }
+  },
+  bloodstream({ records, history, branch, at, cut }) {
+    // Room for nine messages, so that they stay where they are from turn to turn.
+    const x = (seq) => 48 + (seq - 1) * 68
+    const line = 260
+    const newest = records.at(-1).seq
+    const nodes = [el('path', { class: 'line', d: `M14 ${line}H626` })]
+    const latest = new Map()
+    for (const { seq, fork, subject } of records) {
+      const from = latest.get(subject)
+      latest.set(subject, seq)
+      // A fork only says where the next arc of its run begins.
+      if (fork) continue
+      const own = history.includes(seq)
+      // Arcs of the first run go above the log, and arcs of the fork go below it.
+      if (from) {
+        const [a, b, up] = [x(from), x(seq), subject === 'run.1' ? -1 : 1]
+        const [edge, far] = [line + up * 32, line + up * (44 + (b - a) * .62)]
+        nodes.push(el('path', { class: own ? 'line' : 'faint hollowed', d: `M${a} ${edge + (a === x(at) && up > 0 ? 36 : 0)}C${a} ${far} ${b} ${far} ${b} ${edge}` }))
+      }
+      nodes.push(el('rect', { class: seq === newest ? 'live' : own ? 'solid' : 'hollow', x: x(seq) - 15, y: line - 27, width: 30, height: 54 }))
+      nodes.push(el('text', { class: 'word', x: x(seq), y: line + (subject === 'run.1' ? 56 : -42), 'text-anchor': 'middle' }, `${seq}`))
+    }
+    nodes.push(el('text', { class: 'word', x: 33, y: 110 }, 'run.1'))
+    if (records.some((r) => r.subject === 'run.2')) nodes.push(el('text', { class: 'word', x: 33, y: 462 }, `run.2, from step ${at}`))
+    const path = history.join(', ')
+    const messages = records.filter((r) => !r.fork).length
+    return {
+      nodes, next: cut ? 'Start over' : branch === 'run.2' ? 'Pull the plug' : 'Fork the run',
+      label: `A log of ${messages} messages. An arc joins each message to the one before it in the same run.`,
+      reading: cut ? `The power failed during a commit of two messages. All ${messages - cut.kept} confirmed messages and the fork are back. The commit ${cut.kept ? 'had reached the disk, so both its messages are there' : 'had not reached the disk, so neither message is there'}.`
+        : branch === 'run.2' ? `run.2 starts from step ${at} of run.1. Its history is ${path}. The steps that they share are stored once.`
+          : `An agent took ${messages} steps. The history of run.1 is ${path}.`,
     }
   },
 }

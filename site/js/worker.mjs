@@ -4,8 +4,9 @@ import * as sanguine from './specimens/sanguine.mjs'
 import * as bloodtorch from './specimens/bloodtorch.mjs'
 import * as hemoterm from './specimens/hemoterm.mjs'
 import * as hematome from './specimens/hematome.mjs'
+import * as bloodstream from './specimens/bloodstream.mjs'
 
-const specimens = { bloodline, sanguine, bloodtorch, hemoterm, hematome }
+const specimens = { bloodline, sanguine, bloodtorch, hemoterm, hematome, bloodstream }
 const loaded = new Map()
 
 onmessage = async ({ data: { name, turn } }) => {
