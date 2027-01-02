@@ -138,13 +138,13 @@ const draw = {
       if (from) {
         const [a, b, up] = [x(from), x(seq), subject === 'run.1' ? -1 : 1]
         const [edge, far] = [line + up * 32, line + up * (44 + (b - a) * .62)]
-        nodes.push(el('path', { class: own ? 'line' : 'faint hollowed', d: `M${a} ${edge}C${a} ${far} ${b} ${far} ${b} ${edge}` }))
+        nodes.push(el('path', { class: own ? 'line' : 'faint hollowed', d: `M${a} ${edge + (a === x(at) && up > 0 ? 36 : 0)}C${a} ${far} ${b} ${far} ${b} ${edge}` }))
       }
       nodes.push(el('rect', { class: seq === newest ? 'live' : own ? 'solid' : 'hollow', x: x(seq) - 15, y: line - 27, width: 30, height: 54 }))
       nodes.push(el('text', { class: 'word', x: x(seq), y: line + (subject === 'run.1' ? 56 : -42), 'text-anchor': 'middle' }, `${seq}`))
     }
     nodes.push(el('text', { class: 'word', x: 33, y: 110 }, 'run.1'))
-    if (records.some((r) => r.subject === 'run.2')) nodes.push(el('text', { class: 'word', x: 33, y: 440 }, `run.2, from step ${at}`))
+    if (records.some((r) => r.subject === 'run.2')) nodes.push(el('text', { class: 'word', x: 33, y: 462 }, `run.2, from step ${at}`))
     const path = history.join(', ')
     const messages = records.filter((r) => !r.fork).length
     return {

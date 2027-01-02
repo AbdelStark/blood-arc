@@ -34,5 +34,5 @@ await Promise.all(names.map(async (name) => {
     await writeFile(join(out, name, path), bytes)
   }
   await writeFile(join(out, name, 'build.json'), JSON.stringify(build, null, 2) + '\n')
-  console.log(`${name.padEnd(11)}${build.commit.slice(0, 7)}  ${build.drawn}  blood ${build.blood}`)
+  console.log(`${name.padEnd(12)}${build.commit.slice(0, 7)}  ${build.drawn}  blood ${build.blood}`)
 }))
