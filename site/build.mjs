@@ -22,8 +22,10 @@ mkdirSync(dist)
 for (const part of ['assets', 'js', 'specimens']) cpSync(join(site, part), join(dist, part), { recursive: true })
 
 const drawn = new Map(specimens.map(({ name }) => [name, JSON.parse(readFileSync(join(site, 'specimens', name, 'build.json'), 'utf8'))]))
+const files = new Map(await Promise.all(specimens.map(async ({ name }) => [name, (await import(`./js/specimens/${name}.mjs`)).files])))
 const mark = (name, attributes) => {
-  const svg = readFileSync(join(site, 'specimens', name, 'assets/logo/mark-mono.svg'), 'utf8').trim()
+  const own = join(site, 'assets/marks', `${name}.svg`)
+  const svg = readFileSync(existsSync(own) ? own : join(site, 'specimens', name, 'assets/logo/mark-mono.svg'), 'utf8').trim()
   if (!svg.startsWith('<svg ') || /<script|\son[a-z]+=|href/i.test(svg)) throw new Error(`${name}: the mark is not a plain drawing`)
   return svg.replace(/<title>.*?<\/title>/, '').replace('<svg ', `<svg aria-hidden="true" ${attributes} `).replace(' role="img"', '')
 }
@@ -38,11 +40,11 @@ ${mark(name, 'x="27" y="90" width="46" height="46"')}
 </svg>
 <span class="says"><b>${name}</b><span>${does}</span></span></button>`
 
-const links = (name) => `<ul class="links"><li><a href="https://abdelstark.github.io/${name}/">Website</a></li><li><a href="https://abdelstark.github.io/${name}/docs/">Docs</a></li><li><a href="https://abdelstark.github.io/${name}/docs/status.html">Status</a></li><li><a href="${github}/${name}">Source</a></li></ul>`
+const links = ({ name, status: [label, page] = ['Status', 'status'] }) => `<ul class="links"><li><a href="https://abdelstark.github.io/${name}/">Website</a></li><li><a href="https://abdelstark.github.io/${name}/docs/">Docs</a></li><li><a href="https://abdelstark.github.io/${name}/docs/${page}.html">${label}</a></li><li><a href="${github}/${name}">Source</a></li></ul>`
 
 const bench = (s, i) => {
   const build = drawn.get(s.name)
-  const module = Object.entries(build.modules)[0]
+  const module = Object.entries(build.modules).find(([path]) => files.get(s.name).includes(path))
   return `<article class="bench s-${s.name}" id="${s.name}" data-ground="ink" aria-labelledby="${s.name}-name">
 <div class="view"><svg class="figure" viewBox="0 0 640 480" role="img" aria-label="${s.name}">${mark(s.name, 'x="200" y="120" width="240" height="240" class="still"')}</svg>
 <div class="controls" hidden><button type="button" class="act">${s.action}</button><p class="reading" role="status"></p></div></div>
@@ -52,9 +54,9 @@ const bench = (s, i) => {
 <p>${s.what}</p>
 <h3>On the bench</h3>
 <p>${s.watch}</p>
-<p class="limit"><b>Pre-alpha.</b> ${s.limit}</p>
-${links(s.name)}
-<dl class="specimen"><div><dt>Specimen</dt><dd>${s.name}, unreleased</dd></div>
+<p class="limit"><b>${s.stage ?? 'Pre-alpha.'}</b> ${s.limit}</p>
+${links(s)}
+<dl class="specimen"><div><dt>Specimen</dt><dd>${s.name}</dd></div>
 <div><dt>Drawn</dt><dd><a href="${github}/${s.name}/commit/${build.commit}">${build.commit.slice(0, 7)}</a> ${build.drawn}</dd></div>
 <div><dt>Toolchain</dt><dd>blood ${build.blood}</dd></div>
 <div><dt>Runs</dt><dd>${module ? `${module[0].split('/').at(-1)}, ${module[1].bytes.toLocaleString('en')} bytes` : 'recordings of the Lean model'}</dd></div></dl>
@@ -62,7 +64,7 @@ ${links(s.name)}
 }
 
 const tag = (name) => `<a class="tag s-${name}" href="#${name}"><i></i>${name}</a>`
-const description = 'Five open source projects written in Blood, on one bench. Take a tube out of the rack and try its experiment in your browser.'
+const description = 'Six open source projects written in Blood, on one bench. Take a tube out of the rack and try its experiment in your browser.'
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -90,8 +92,8 @@ const html = `<!DOCTYPE html>
 <nav aria-label="Main"><a href="#crossmatch">Crossmatch</a><a href="#method">Method</a><a href="${github}/blood-arc">Source</a></nav></header>
 <main>
 <section class="hero">
-<h1>Five tubes in the rack. Take one out.</h1>
-<p>blood-arc is the lab for five open source projects written in <a href="https://blood-lang.org/">Blood</a>, a systems language. Each one has an experiment that you can try in your browser. All five are pre-alpha.</p>
+<h1>Six tubes in the rack. Take one out.</h1>
+<p>blood-arc is the lab for six open source projects written in <a href="https://blood-lang.org/">Blood</a>, a systems language. Each one has an experiment that you can try in your browser. None of them is ready for production.</p>
 </section>
 <section class="lab" aria-label="Specimens">
 <div class="rack" id="rack" role="group" aria-label="The rack">${specimens.map(tube).join('\n')}</div>
@@ -102,7 +104,7 @@ ${specimens.map(bench).join('\n')}
 <section class="part" id="crossmatch"><div><h2>Crossmatch</h2>
 <p>A lab mixes two samples before it lets them meet in earnest. These are the pairs that the design records plan. None of them is built yet.</p></div>
 <ul class="pairs">${crossmatch.map(([a, b, what, where, path]) => `<li><p class="pair">${tag(a)}<span aria-hidden="true">+</span>${tag(b)}</p><p>${what}</p><a class="record" href="${github}/${where}/blob/main/${path}">${path.includes('/rfcs/') ? path.match(/RFC-\d+/)[0] : 'Overview'} of ${where}</a></li>`).join('\n')}</ul></section>
-<section class="part" id="method"><div><h2>Method</h2><p>The five projects follow the same three steps. How far each one is differs, and its status page says so.</p></div>
+<section class="part" id="method"><div><h2>Method</h2><p>Five of the projects follow these three steps, and the status page of each says how far it is. bloodstream has no Lean model. It tests whole clusters in a simulation, and a TLA+ model covers its elections.</p></div>
 <ol class="steps"><li><h3>Say what is right</h3><p>A model in Lean 4 fixes the behaviour. Theorems are about this model.</p></li>
 <li><h3>Write it in Blood</h3><p>The implementation declares its effects, so a test can replace the network, the disk and the clock.</p></li>
 <li><h3>Hold them side by side</h3><p>Tests compare the code with the model on the same inputs. That finds differences. It does not prove that there are none.</p></li></ol></section>
@@ -111,8 +113,8 @@ ${specimens.map(bench).join('\n')}
 <div><dt>Lab</dt><dd>blood-arc</dd></div>
 <div><dt>Commit</dt><dd><a href="${github}/blood-arc/commit/${commit}">${commit.slice(0, 7)}</a></dd></div>
 <div><dt>Prepared</dt><dd>${today}</dd></div>
-<div><dt>Specimens</dt><dd>${specimens.length}, all pre-alpha</dd></div></dl>
-<p>The specimens are copies of what the five project websites publish. The rack follows the order of draw, the order in which a clinic fills its tubes: light blue, red, gold, green, lavender. Some labs use other colours.</p></footer>
+<div><dt>Specimens</dt><dd>${specimens.length}, none for production</dd></div></dl>
+<p>The specimens are copies of what the project websites publish. The rack follows the order of draw, the order in which a clinic fills its tubes: light blue, red, gold, green, lavender, gray. Some labs use other colours.</p></footer>
 </body>
 </html>
 `

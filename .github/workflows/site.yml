@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # Every day, so that the bench shows what the five project sites show.
+    # Every day, so that the bench shows what the project sites show.
     - cron: '17 5 * * *'
   workflow_dispatch:
 
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Draw the specimens from the five project sites
+      - name: Draw the specimens from the project sites
         run: node site/draw.mjs
       - name: Run every experiment
         run: node --test site/test.mjs

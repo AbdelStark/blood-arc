@@ -7,6 +7,7 @@ import * as sanguine from './js/specimens/sanguine.mjs'
 import * as bloodtorch from './js/specimens/bloodtorch.mjs'
 import * as hemoterm from './js/specimens/hemoterm.mjs'
 import * as hematome from './js/specimens/hematome.mjs'
+import * as bloodstream from './js/specimens/bloodstream.mjs'
 
 const from = (name) => async (path) => new Uint8Array(await readFile(new URL(`specimens/${name}/${path}`, import.meta.url)))
 
@@ -18,11 +19,12 @@ test('bloodline: the same seed breaks one build and not the other', async () => 
   assert.equal(broken.seed, repaired.seed)
 })
 
-test('sanguine: the module asks for sixteen bytes each time', async () => {
-  const draw = await sanguine.load(from('sanguine'))
-  const [a, b] = [sanguine.run(draw).bytes, sanguine.run(draw).bytes]
-  assert.equal(a.length, 16)
-  assert.notDeepEqual(a, b)
+test('sanguine: both sides hold the same new secret', async () => {
+  const loaded = await sanguine.load(from('sanguine'))
+  const [a, b] = [sanguine.run(loaded), sanguine.run(loaded)]
+  assert.ok(a.equal && b.equal)
+  assert.notDeepEqual(a.sent, b.sent)
+  assert.notDeepEqual(a.bytes, b.bytes)
 })
 
 test('bloodtorch: the logits are close to the Lean model, and no row sees the future', async () => {
@@ -47,4 +49,17 @@ test('hemoterm: the bytes of the prototype lead to every frame', async () => {
 test('hematome: every escape ends as the Lean model says', async () => {
   const loaded = await hematome.load(from('hematome'))
   for (let turn = 0; turn < hematome.attempts.length; turn++) assert.ok((await hematome.run(loaded, { turn })).equal)
+})
+
+test('bloodstream: a fork shares the steps before it, and a power cut takes nothing that was confirmed', async () => {
+  const loaded = await bloodstream.load(from('bloodstream'))
+  assert.deepEqual((await bloodstream.run(loaded, { turn: 0 })).history, [1, 2, 3, 4, 5])
+  for (const [turn, history] of [[1, [1, 2, 6, 7]], [4, [1, 2, 3, 6, 7]], [7, [1, 2, 3, 4, 6, 7]]]) {
+    assert.deepEqual((await bloodstream.run(loaded, { turn })).history, history)
+  }
+  // The cut falls at a random place, so look at several.
+  for (let i = 0; i < 20; i++) {
+    const { records, before, cut } = await bloodstream.run(loaded, { turn: 2 })
+    assert.equal(records.length, before + cut.kept)
+  }
 })
